@@ -1,17 +1,28 @@
-import { div } from "framer-motion/client";
 import React, { useState } from "react";
 import type InputGroupInterface from "~/interfaces/InputGroupInterface";
 
-function InputGroup({ label, type, placeholder, name }: InputGroupInterface) {
+function InputGroup({
+  label,
+  type,
+  placeholder,
+  name,
+  value,
+  onChange,
+  error,
+}: InputGroupInterface) {
   const [isShowed, setIsShowed] = useState(false);
 
   const togglePassword = () => {
     setIsShowed((prevIsShowed) => !prevIsShowed);
   };
+
+  const borderClasses = error
+    ? "border-red-500 focus:border-red-500"
+    : "border-gray-300/40 focus:border-cyan-500";
+
   return (
-    <div>
       <div className="mt-6 flex flex-col gap-2">
-        <label htmlFor="email" className="text-sm text-gray-500">
+        <label htmlFor={name} className="text-sm text-gray-500">
           {label}
         </label>
         <div className="relative">
@@ -19,7 +30,9 @@ function InputGroup({ label, type, placeholder, name }: InputGroupInterface) {
             type={name === "password" ? (isShowed ? "text" : "password") : type}
             name={name}
             placeholder={placeholder}
-            className="w-full text-sm focus:outline-none focus:border-cyan-500 block border border-gray-300/40 px-6 py-2.5 rounded-md"
+            value={value}
+            onChange={onChange}
+            className={`w-full text-sm focus:outline-none block border px-6 py-2.5 rounded-md ${borderClasses}`}
           />
           {name == "password" && (
             <button
@@ -28,7 +41,7 @@ function InputGroup({ label, type, placeholder, name }: InputGroupInterface) {
               onClick={togglePassword}
               className="absolute cursor-pointer inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
             >
-              <svg
+               <svg
                 id="eye-open-icon"
                 className={`w-5 h-5 ${isShowed ? "hidden" : ""} `}
                 xmlns="http://www.w3.org/2000/svg"
@@ -68,7 +81,6 @@ function InputGroup({ label, type, placeholder, name }: InputGroupInterface) {
           )}
         </div>
       </div>
-    </div>
   );
 }
 

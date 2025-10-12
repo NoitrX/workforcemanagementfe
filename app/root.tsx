@@ -10,6 +10,8 @@ import {
 import type { Route } from "./+types/root";
 import "./app.css";
 import { HeroUIProvider } from "@heroui/react";
+import { AuthProvider } from "./context/AuthContext";
+import { AlertContextProvider } from "./context/AlertContext";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -34,11 +36,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-       
-          {children}
-          <ScrollRestoration />
-          <Scripts />
-      
+        {children}
+        <ScrollRestoration />
+        <Scripts />
       </body>
     </html>
   );
@@ -46,12 +46,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-  <HeroUIProvider>
-    <Outlet />
-  </HeroUIProvider>
-  
-
-  ) ;
+    <HeroUIProvider>
+      <AlertContextProvider>
+        <AuthProvider>
+          <Outlet />
+        </AuthProvider>
+      </AlertContextProvider>
+    </HeroUIProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
