@@ -1,5 +1,4 @@
 import { Avatar, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@heroui/react'
-import React from 'react'
 import { RiMenu2Fill } from 'react-icons/ri'
 import type { NavbarInterface } from '~/interfaces/NavbarInterface'
 

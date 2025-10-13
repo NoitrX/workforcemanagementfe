@@ -1,16 +1,5 @@
-import {
-  Avatar,
-  Button,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-} from "@heroui/react";
 import { useEffect, useState } from "react";
-import { FaUsers } from "react-icons/fa";
-import { LuLayoutDashboard } from "react-icons/lu";
-import { RiMenu2Fill } from "react-icons/ri";
-import { Link, Outlet, useNavigate } from "react-router";
+import { Outlet } from "react-router";
 import Navbar from "~/components/Navbar";
 import Sidebar from "~/components/Sidebar";
 import { useAuth } from "~/context/AuthContext";
