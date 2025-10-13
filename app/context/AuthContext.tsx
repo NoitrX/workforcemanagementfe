@@ -5,76 +5,68 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import api from "~/lib/api";
 
 interface AuthContextType {
   accessToken: string | null;
   refreshToken: string | null;
   user: any;
   login: (email: string, password: string) => Promise<void>;
-  register: (
-    fullName: string,
-    email: string,
-    password: string
-  ) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
+}
+interface User {
+  name: string;
+  email: string;
+  id: number;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedAccessToken = localStorage.getItem("accessToken");
-    const storedRefreshToken = localStorage.getItem("refreshToken");
+    // Check Sessionnya
+    const checkUserSession = async () => {
+      const token = localStorage.getItem("accessToken");
+      if (token) {
+        try {
+          const response = await api.get<User>("/users/me");
+          setUser(response.data);
+        } catch (e) {
+          console.error("Session token is Invalid, Logging Out");
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("refreshToken");
+        }
+      }
+      setLoading(false);
+    };
 
-    if (storedAccessToken && storedRefreshToken) {
-      setAccessToken(storedAccessToken);
-      setRefreshToken(storedRefreshToken);
-    }
-    setLoading(false);
+    checkUserSession();
   }, []);
 
   const login = async (email: string, password: string) => {
-    const response = await fetch(
-      `${import.meta.env.VITE_BACKEND_URL}/auth/login`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      }
-    );
+    try {
+      const loginApiPromise = api.post("/auth/login", { email, password });
+      const timerPromise = new Promise((resolve) => setTimeout(resolve, 2000)); 
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error("Login failed:", errorData.message);
+  
+      const [loginResponse] = await Promise.all([loginApiPromise, timerPromise]);
+      const { accessToken, refreshToken } = loginResponse.data;
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
+
+      // Langsung fetch data user setelah login berhasil
+      const userResponse = await api.get<User>("/users/me");
+      setUser(userResponse.data);
+    } catch (error) {
+      console.error("Login failed:", error);
+      throw error;
     }
-
-    const data = await response.json();
-    setAccessToken(data.accessToken);
-    setRefreshToken(data.refreshToken);
-    localStorage.setItem("accessToken", data.accessToken);
-    localStorage.setItem("refreshToken", data.refreshToken);
-  };
-
-  const register = async (
-    fullName: string,
-    email: string,
-    password: string
-  ) => {
-    await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/register`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ fullName, email, password, roleId: 1 }),
-    });
   };
 
   const logout = () => {
@@ -90,9 +82,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     refreshToken,
     user,
     login,
-    register,
     logout,
-    isAuthenticated: !!accessToken,
+    isAuthenticated: !!user,
   };
 
   return <AuthContext value={authContextValue}>{children}</AuthContext>;

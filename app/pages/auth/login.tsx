@@ -2,16 +2,18 @@ import { Button } from "@heroui/react";
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { Link } from "react-router";
+import FooterAuth from "~/components/FooterAuth";
 import HeaderAuth from "~/components/HeaderAuth";
 import InputGroup from "~/components/InputGroup";
+import Loader from "~/components/Loader";
 import { useAlert } from "~/context/AlertContext";
 import { useAuth } from "~/context/AuthContext";
 
 function Login() {
   let navigate = useNavigate();
   const { login } = useAuth();
-  const {showAlert} = useAlert();
-
+  const { showAlert } = useAlert();
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -19,7 +21,6 @@ function Login() {
 
   // Error State
   const [errors, setErrors] = useState({ email: "", password: "" });
-
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
@@ -46,20 +47,21 @@ function Login() {
     if (newErrors.email || newErrors.password) {
       return;
     }
+    setIsLoading(true);
     try {
-      await login(formData.email, formData.password);
-      navigate("/");
+      await login(formData.email, formData.password);    
     } catch (error) {
       showAlert({
-        title : "Login Failed",
+        title: "Login Failed",
         description: "Invalid Credentials!",
         color: "danger",
-        variant: "faded"
-      })
+        variant: "faded",
+      });
     }
   };
   return (
     <>
+      {isLoading && <Loader text="Sign In" />}
       <div className="flex flex-col gap-8 w-full items-center px-4 py-32 lg:py-16 lg:px-16">
         <img className="w-64" src="/assets/images/logo-light.svg" alt="" />
         <div className="bg-white w-full rounded-md border border-gray-400/20 flex flex-col items-center p-8">
@@ -78,7 +80,9 @@ function Login() {
                 placeholder="guest@gmail.com"
                 error={errors.email}
               />
-              {errors.email && <p className="text-xs text-red-500">{errors.email}</p> }
+              {errors.email && (
+                <p className="text-xs text-red-500">{errors.email}</p>
+              )}
             </div>
 
             <div className="flex flex-col gap-3">
@@ -91,7 +95,9 @@ function Login() {
                 placeholder="*****"
                 error={errors.password}
               />
-              {errors.password && <p className="text-xs text-red-500">{errors.password}</p> }
+              {errors.password && (
+                <p className="text-xs text-red-500">{errors.password}</p>
+              )}
             </div>
 
             <div className="flex justify-end">
@@ -112,17 +118,7 @@ function Login() {
 
             <hr className="w-full mt-8 border border-gray-200" />
 
-            <div className="flex justify-center mt-4 items-center">
-              <p className="text-gray-500 text-[14px]">
-                Not Have An Account ?{" "}
-                <a
-                  href="#"
-                  className=" hover:underline font-semibold text-cyan-500"
-                >
-                  Register
-                </a>{" "}
-              </p>
-            </div>
+            <FooterAuth text="Not Have Account ?" to=" Register Now" url="#" />
           </form>
         </div>
       </div>
